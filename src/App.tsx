@@ -348,9 +348,6 @@ export default function App() {
           </span>
         </span>
       </button>
-      <button className="vban__x" aria-label="Pas pour moi" title="Pas pour moi" onClick={() => hide(film)}>
-        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
-      </button>
       <div className="vban__foot">
         <Progress film={film} now={now} />
       </div>
