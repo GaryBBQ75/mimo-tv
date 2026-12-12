@@ -11,11 +11,12 @@ import { ChannelLogo } from './components/ChannelLogo';
 import { Tastes, wantedKinds } from './components/Tastes';
 import { ChannelSheet } from './components/ChannelSheet';
 import { CsaBadge, RatingPill } from './components/Badges';
-import { assetUrl, dayLabel, defaultWhen, durationLabel, hhmm, isOn, loadTonight, nextAirings, refTime, stopOf, todayLabel, type When } from './utils';
+import { assetUrl, dayLabel, defaultWhen, durationLabel, hhmm, isOn, loadTonight, nextAirings, refTime, stopOf, type When } from './utils';
 import { MyChannels } from './components/MyChannels';
 import { schedulePushSync } from './push';
 import { popularTonight, shareLike } from './social';
 import { DuoSheet } from './components/DuoSheet';
+import { liveLink } from './links';
 import { PB_URL, availableProviders, currentAccount, deleteAccount, finishSignIn, pullProfile, schedulePush, startSignIn, signOut, type Account, type Provider } from './account';
 
 type Tab = 'pourtoi' | 'chaines';
@@ -311,11 +312,65 @@ export default function App() {
     try {
       const q = new URLSearchParams(location.search).get('vue');
       if (q) localStorage.setItem('mimo.vue', q);
-      return localStorage.getItem('mimo.vue') ?? 'flux';
+      return localStorage.getItem('mimo.vue') ?? 'une';
     } catch {
-      return 'flux';
+      return 'une';
     }
   })();
+  const hero = ({ film, reason }: { film: Film; reason: string; discovery?: boolean }) => {
+    const live = liveLink(film.channel);
+    const on = isOn(film, now);
+    return (
+      <article className="hero1">
+        <button className="hero1__media" onClick={() => open(film)}>
+          <Poster title={film.title} poster={film.posterHd ?? film.poster} big className="hero1__img" />
+          <span className="hero1__shade" />
+          <span className="hero1__text">
+            <span className="hero1__reason">{reason}</span>
+            <strong className="hero1__title">{film.title}</strong>
+            <span className="hero1__meta">
+              <ChannelLogo channel={channelById.get(film.channelId)} fallback={film.channel} size="xs" />
+              <span>{on && <span className="live-dot" aria-hidden="true" />}{hhmm(film.start)} – {hhmm(new Date(stopOf(film)).toISOString())}</span>
+              <span className="hero1__dot">·</span>
+              <span>{[kindLabel(film.kind), film.genres[0]].filter(Boolean).join(', ')}</span>
+            </span>
+          </span>
+          {on && <span className="hero1__progress"><span style={{ width: `${Math.min(100, Math.max(0, ((now - Date.parse(film.start)) / (stopOf(film) - Date.parse(film.start))) * 100))}%` }} /></span>}
+        </button>
+        <div className="hero1__actions">
+          {on && live ? (
+            <>
+              <a className="btn btn--primary" href={live.url} target="_blank" rel="noreferrer">
+                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+                Regarder sur {film.channel}
+              </a>
+              <button className="btn btn--ghost hero1__more" onClick={() => open(film)} aria-label="Plus d'infos">
+                <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.5v.5" /></svg>
+              </button>
+            </>
+          ) : (
+            <button className="btn btn--ghost hero1__wide" onClick={() => open(film)}>Voir la fiche</button>
+          )}
+        </div>
+      </article>
+    );
+  };
+  const pick = ({ film }: { film: Film; reason: string; discovery?: boolean }) => (
+    <button key={film.id} className="pick" onClick={() => open(film)}>
+      <span className="pick__media">
+        <Poster title={film.title} poster={film.poster} className="pick__img" />
+        {isOn(film, now) && <span className="pick__bar"><span style={{ width: `${Math.min(100, Math.max(0, ((now - Date.parse(film.start)) / (stopOf(film) - Date.parse(film.start))) * 100))}%` }} /></span>}
+      </span>
+      <span className="pick__body">
+        <span className="pick__top">
+          <ChannelLogo channel={channelById.get(film.channelId)} fallback={film.channel} size="xs" />
+          <span>{hhmm(film.start)}</span>
+        </span>
+        <strong className="pick__title">{film.title}</strong>
+        <span className="pick__meta">{[kindLabel(film.kind), film.genres[0], durationLabel(film)].filter(Boolean).join(' · ')}</span>
+      </span>
+    </button>
+  );
   const actionsFor = (film: Film) => (
     <span className="vact">
       <button className="vact__btn" aria-label="Pas pour moi" onClick={(e) => { e.stopPropagation(); hide(film); }}>
@@ -371,14 +426,14 @@ export default function App() {
 
   return (
     <main className="screen">
-      {tab === 'pourtoi' && top[0] && (top[0].film.backdrop || top[0].film.poster) && (
+      {tab === 'pourtoi' && vue !== 'une' && top[0] && (top[0].film.backdrop || top[0].film.poster) && (
         <div className="ambient" aria-hidden="true">
           <img src={assetUrl((top[0].film.backdrop || top[0].film.poster)!)} alt="" />
         </div>
       )}
       <div className={`topbar ${barHidden ? 'is-hidden' : ''}`}>
-      <header className="header header--compact">
-        {tab === 'chaines' && searching ? (
+        <div className="bar">
+          {tab === 'chaines' && searching ? (
           <label className="search search--inline">
             <span className="sr-only">Rechercher un programme</span>
             <input autoFocus type="search" placeholder="Titre, acteur, équipe…" value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -386,70 +441,41 @@ export default function App() {
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
           </label>
-        ) : (
-          <h1 className="header__date">{todayLabel()}</h1>
-        )}
-        <div className="header__actions">
-        {tab === 'chaines' && !searching && (
-          <>
-            <button className="icon-btn" aria-label="Rechercher un programme" onClick={() => setSearching(true)}>
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
-            </button>
-            <button
-              className="icon-btn"
-              aria-label={chView === 'list' ? 'Passer en grille horaire' : 'Passer en liste'}
-              onClick={() => setChView(chView === 'list' ? 'grid' : 'list')}
-            >
-              {chView === 'list' ? (
-                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M3 15h18M9 4v16" /></svg>
-              ) : (
-                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M9 6h12M9 12h12M9 18h12" /><rect x="3" y="4.5" width="3" height="3" rx="0.5" /><rect x="3" y="10.5" width="3" height="3" rx="0.5" /><rect x="3" y="16.5" width="3" height="3" rx="0.5" /></svg>
-              )}
-            </button>
-          </>
-        )}
-        {!(tab === 'chaines' && searching) && <>
-        <button
-          className={`icon-btn ${profile.scope === 'favorites' ? 'is-on' : ''}`}
-          aria-pressed={profile.scope === 'favorites'}
-          aria-label="Mes chaînes"
-          onClick={() => setFavSheet(true)}
-        >
-          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="7" width="18" height="13" rx="2.5" />
-            <path d="M8.5 3l3.5 4 3.5-4" />
-            {profile.scope === 'favorites' && <path d="M12 10.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z" fill="currentColor" strokeWidth="1" />}
-          </svg>
-        </button>
-        <button className={`icon-btn ${account?.avatar ? 'icon-btn--avatar' : ''}`} aria-label="Réglages" onClick={() => setSettings(true)}>
-          {account?.avatar ? <img src={account.avatar} alt="" referrerPolicy="no-referrer" /> : (
-          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" />
-            <circle cx="16" cy="6" r="2" />
-            <circle cx="10" cy="12" r="2" />
-            <circle cx="18" cy="18" r="2" />
-          </svg>
+          ) : (
+            <div className={`when ${tab === 'chaines' ? 'when--tight' : ''}`} role="group" aria-label="Moment">
+              {WHEN.map((w) => (
+                <button key={w.id} aria-pressed={when === w.id} className={when === w.id ? 'is-on' : ''} onClick={() => setWhen(w.id)}>
+                  {w.id === 'now' && <span className="live-dot" aria-hidden="true" />}
+                  {w.id === 'now' ? 'Direct' : w.label}
+                </button>
+              ))}
+            </div>
           )}
-        </button>
-        </>}
+          {!(tab === 'chaines' && searching) && (
+            <div className="bar__actions">
+              {tab === 'chaines' && (
+                <>
+                  <button className="bar__btn" aria-label="Rechercher un programme" onClick={() => setSearching(true)}>
+                    <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+                  </button>
+                  <button className="bar__btn" aria-label={chView === 'list' ? 'Passer en grille horaire' : 'Passer en liste'} onClick={() => setChView(chView === 'list' ? 'grid' : 'list')}>
+                    {chView === 'list' ? (
+                      <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M3 15h18M9 4v16" /></svg>
+                    ) : (
+                      <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M9 6h12M9 12h12M9 18h12" /><circle cx="4.5" cy="6" r="1" /><circle cx="4.5" cy="12" r="1" /><circle cx="4.5" cy="18" r="1" /></svg>
+                    )}
+                  </button>
+                </>
+              )}
+              <button className={`bar__me ${account?.avatar ? 'has-img' : ''}`} aria-label="Réglages" onClick={() => setSettings(true)}>
+                {account?.avatar ? <img src={account.avatar} alt="" referrerPolicy="no-referrer" /> : <span>{account?.name?.[0]?.toUpperCase() ?? (
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="8.5" r="3.5" /><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" /></svg>
+                )}</span>}
+              </button>
+            </div>
+          )}
         </div>
-      </header>
-      {profile.scope === 'favorites' && (
-        <button className="scope-note" onClick={() => update({ ...profile, scope: 'all' })}>
-          ★ Mes {favCount} chaînes favorites · <u>tout afficher</u>
-        </button>
-      )}
-
-      {!(tab === 'chaines' && searching) && <div className="segmented" role="group" aria-label="Moment">
-        {WHEN.map((w) => (
-          <button key={w.id} aria-pressed={when === w.id} className={when === w.id ? 'is-on' : ''} onClick={() => setWhen(w.id)}>
-            {w.id === 'now' && <span className="live-dot" aria-hidden="true" />}
-            {w.label}
-          </button>
-        ))}
-      </div>}
-      {tab === 'pourtoi' && tonight && (
-        <>
+        {tab === 'pourtoi' && tonight && (
           <div className="filters filters--toggle" role="group" aria-label="Ce que j'aime regarder">
             {KINDS.filter((k) => inSlot.some((f) => f.kind === k.id) || wantedKinds(profile).includes(k.id)).map((k) => {
               const on = wantedKinds(profile).includes(k.id);
@@ -457,7 +483,7 @@ export default function App() {
                 <button
                   key={k.id}
                   aria-pressed={on}
-                  className={`chip chip--toggle ${on ? 'is-on' : ''}`}
+                  className={`chip chip--toggle chip--xs ${on ? 'is-on' : ''}`}
                   onClick={() => {
                     const cur = wantedKinds(profile);
                     const next = on ? cur.filter((x) => x !== k.id) : [...cur, k.id];
@@ -470,14 +496,17 @@ export default function App() {
                 </button>
               );
             })}
-            <button className="chip chip--tune" onClick={() => setTastes(true)} aria-label="Mes genres préférés">
+            <button className="chip chip--tune chip--xs" onClick={() => setTastes(true)} aria-label="Mes genres préférés">
               <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
               Genres
             </button>
           </div>
-          {!profile.kinds && <p className="muted small toggle-help">Touche les catégories pour les allumer ou les éteindre : Pour toi ne te propose que celles cochées.</p>}
-        </>
-      )}
+        )}
+        {profile.scope === 'favorites' && (
+          <button className="scope-note" onClick={() => update({ ...profile, scope: 'all' })}>
+            ★ {favCount} chaînes favorites · <u>tout afficher</u>
+          </button>
+        )}
       </div>
 
       {followedLive.length > 0 && (
@@ -562,8 +591,18 @@ export default function App() {
 
           {top.length > 0 && (
             <section className="stack">
-              <h2 className="eyebrow eyebrow--accent">{when === 'now' ? 'À voir maintenant' : 'À voir ce soir'}</h2>
-              {vue === 'carrousel' ? (
+              {vue !== 'une' && <h2 className="eyebrow eyebrow--accent">{when === 'now' ? 'À voir maintenant' : 'À voir ce soir'}</h2>}
+              {vue === 'une' ? (
+                <>
+                  {hero(ranked[0])}
+                  {ranked.length > 1 && (
+                    <>
+                      <h2 className="section-title">{when === 'now' ? 'Aussi en ce moment' : when === 'prime' ? 'Aussi à 21h' : 'Aussi en 2e partie'}<span>{ranked.length - 1}</span></h2>
+                      <div className="picks">{ranked.slice(1, 16).map(pick)}</div>
+                    </>
+                  )}
+                </>
+              ) : vue === 'carrousel' ? (
               <div className="carousel">
                   {top.map(({ film, reason, discovery }) => (
                     <article key={film.id} className="card">
@@ -689,6 +728,13 @@ export default function App() {
             <path d="M12 7v5l3 2" />
           </svg>
           Programme TV
+        </button>
+        <button className={favSheet ? 'is-on' : ''} onClick={() => setFavSheet(true)}>
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="7" width="18" height="13" rx="2.5" />
+            <path d="M8.5 3l3.5 4 3.5-4" />
+          </svg>
+          Mes chaînes
         </button>
       </nav>
 
