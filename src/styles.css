@@ -775,3 +775,4 @@ button.airing { cursor: pointer; }
 .when--tight button { font-size: 14px; padding: 8px 7px; }
 .when--tight button.is-on::after { left: 7px; right: 7px; }
 .when--tight button:first-child.is-on::after { left: 0; }
+.screen > .topbar { z-index: 8 !important; } .sheet-backdrop { z-index: 30; }
