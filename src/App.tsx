@@ -9,6 +9,7 @@ import { Progress } from './components/Progress';
 import { Channels } from './components/Channels';
 import { ChannelLogo } from './components/ChannelLogo';
 import { KindFilter, matchesFilter } from './components/KindFilter';
+import { Tastes, wantedKinds } from './components/Tastes';
 import { ChannelSheet } from './components/ChannelSheet';
 import { CsaBadge, RatingPill } from './components/Badges';
 import { assetUrl, dayLabel, defaultWhen, durationLabel, hhmm, isOn, loadTonight, nextAirings, refTime, stopOf, todayLabel, type When } from './utils';
@@ -29,7 +30,6 @@ const WHEN: { id: When; label: string }[] = [
 /** Un programme assez long et assez "regardable" pour être suggéré */
 const suggestable = (f: Film) => f.kind !== 'autre' && (f.durationMin ?? 60) >= 20;
 /** Types proposés par défaut (l'info seulement si on la demande) */
-const defaultKind = (f: Film) => KINDS.find((k) => k.id === f.kind)?.suggest ?? false;
 
 export default function App() {
   const [profile, setProfile] = useState<Profile>(loadProfile);
@@ -38,6 +38,8 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('pourtoi');
   const [when, setWhen] = useState<When>(() => defaultWhen());
   const [favSheet, setFavSheet] = useState(false);
+  const [tastes, setTastes] = useState(false);
+  const [nudge, setNudge] = useState<Kind | null>(null);
   const [kind, setKind] = useState<Kind | 'all'>('all');
   const [genre, setGenre] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -65,7 +67,7 @@ export default function App() {
   }, []);
 
   // Bouton retour du téléphone : ferme la fiche ouverte au lieu de quitter l'app
-  const sheetOpen = !!openId || !!channelId || settings || favSheet || !!duo;
+  const sheetOpen = !!openId || !!channelId || settings || favSheet || tastes || !!duo;
   const pushed = useRef(false);
   useEffect(() => {
     if (!sheetOpen) return;
@@ -81,6 +83,7 @@ export default function App() {
       setChannelId(null);
       setSettings(false);
       setFavSheet(false);
+      setTastes(false);
       setDuo(null);
     };
     window.addEventListener('popstate', onPop);
@@ -198,8 +201,8 @@ export default function App() {
   }, [tonight, when, now]);
 
   const candidates = useMemo(
-    () => inSlot.filter((f) => (kind === 'all' ? defaultKind(f) : matchesFilter(f, kind, genre))),
-    [inSlot, kind, genre],
+    () => inSlot.filter((f) => (kind === 'all' ? wantedKinds(profile).includes(f.kind) : matchesFilter(f, kind, genre))),
+    [inSlot, kind, genre, profile],
   );
 
   const ranked = useMemo(() => rank(profile, candidates, seed), [profile, candidates, seed]);
@@ -252,7 +255,11 @@ export default function App() {
     update(p);
   };
   const hide = (f: Film) => {
-    update({ ...applySignal(profile, f, 'pass'), hidden: { ...profile.hidden, [f.id]: true }, hintDismissed: true });
+    const next: Profile = { ...applySignal(profile, f, 'pass'), hidden: { ...profile.hidden, [f.id]: true as const }, hintDismissed: true };
+    update(next);
+    // 3 « Pas pour moi » sur le même type, sans choix explicite : on propose de le retirer
+    const k = f.kind;
+    if (!next.kinds && wantedKinds(next).includes(k) && (next.weights[`k:${k}`] ?? 0) <= -2.4 && wantedKinds(next).length > 1) setNudge(k);
     setOpenId(null);
   };
   const open = (f: Film) => {
@@ -384,7 +391,22 @@ export default function App() {
 
       {tab === 'pourtoi' && tonight && (
         <>
-          <KindFilter films={inSlot} kind={kind} genre={genre} onKind={setKind} onGenre={setGenre} />
+          <KindFilter films={inSlot} kind={kind} genre={genre} onKind={setKind} onGenre={setGenre} allowed={wantedKinds(profile)} onCustomize={() => setTastes(true)} />
+
+          {!profile.kinds && (
+            <div className="hint hint--tastes">
+              <p><strong>Qu'est-ce que tu aimes regarder ?</strong> Films, séries, sport… Choisis, et Pour toi ne te propose que ça.</p>
+              <button className="link" onClick={() => setTastes(true)}>Choisir</button>
+            </div>
+          )}
+
+          {nudge && (
+            <div className="hint">
+              <p>Tu passes souvent {KINDS.find((k) => k.id === nudge)?.plural.toLowerCase()}. Ne plus en proposer ?</p>
+              <button className="link" onClick={() => { update({ ...profile, kinds: wantedKinds(profile).filter((k) => k !== nudge) }); setNudge(null); if (kind === nudge) setKind('all'); }}>Oui</button>
+              <button className="link muted" onClick={() => { update({ ...profile, kinds: wantedKinds(profile) }); setNudge(null); }}>Non</button>
+            </div>
+          )}
 
           {upcomingFollowed.length > 0 && (
             <section className="followed-next">
@@ -432,7 +454,7 @@ export default function App() {
             </div>
           )}
 
-          {!profile.hintDismissed && ranked.length > 0 && (
+          {!profile.hintDismissed && profile.kinds && ranked.length > 0 && (
             <div className="hint">
               <p>Réagis avec « J'aime » ou « Pas pour moi » : l'app affine ses choix pour toi.</p>
               <button className="link" onClick={() => update({ ...profile, hintDismissed: true })}>Compris</button>
@@ -578,6 +600,9 @@ export default function App() {
         />
       )}
 
+      {tastes && tonight && (
+        <Tastes profile={profile} films={tonight.films} onChange={update} onClose={() => { setTastes(false); if (!profile.kinds) update({ ...profile, kinds: wantedKinds(profile) }); }} />
+      )}
       {favSheet && tonight && (
         <MyChannels profile={profile} channels={tonight.channels} onChange={update} onClose={() => setFavSheet(false)} />
       )}

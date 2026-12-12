@@ -1,4 +1,4 @@
-import { KINDS, type Bouquet, type Film, type Signal, type Taggable } from './types';
+import { KINDS, type Bouquet, type Kind, type Film, type Signal, type Taggable } from './types';
 
 /**
  * Profil de goûts, stocké en local.
@@ -17,6 +17,8 @@ export interface Profile {
   /** Chaînes ajoutées une par une, hors bouquet actif */
   added: Record<string, true>;
   hintDismissed: boolean;
+  /** Types de programmes proposés dans Pour toi (absent : choix par défaut) */
+  kinds?: Kind[];
   /** Invitation à se connecter (pour garder ses goûts) déjà écartée */
   accountInviteDismissed?: boolean;
   /** Chaînes favorites : 2e niveau au-dessus des chaînes reçues */

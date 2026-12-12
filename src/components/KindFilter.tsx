@@ -7,14 +7,17 @@ interface Props {
   genre: string | null;
   onKind: (k: Kind | 'all') => void;
   onGenre: (g: string | null) => void;
+  /** Pour toi : seulement ces types, et un bouton pour personnaliser */
+  allowed?: Kind[];
+  onCustomize?: () => void;
 }
 
 // Genres trop vagues pour servir de filtre
 const IGNORED = new Set(['Documentaire']);
 
 /** 1re ligne : les catégories. 2e ligne (si une catégorie est choisie) : ses sous-genres. */
-export function KindFilter({ films, kind, genre, onKind, onGenre }: Props) {
-  const kinds = KINDS.filter((k) => films.some((f) => f.kind === k.id));
+export function KindFilter({ films, kind, genre, onKind, onGenre, allowed, onCustomize }: Props) {
+  const kinds = KINDS.filter((k) => films.some((f) => f.kind === k.id) && (!allowed || allowed.includes(k.id)));
 
   const counts = new Map<string, number>();
   if (kind !== 'all') {
@@ -28,6 +31,12 @@ export function KindFilter({ films, kind, genre, onKind, onGenre }: Props) {
   return (
     <div className="kind-filter">
       <div className="filters" role="group" aria-label="Catégorie">
+        {onCustomize && (
+          <button className="chip chip--tune" onClick={onCustomize} aria-label="Choisir ce que j'aime regarder">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
+            Mes envies
+          </button>
+        )}
         {[{ id: 'all' as const, plural: 'Tout' }, ...kinds].map((k) => (
           <button
             key={k.id}
