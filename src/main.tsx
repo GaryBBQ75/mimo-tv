@@ -6,6 +6,16 @@ import { registerServiceWorker } from './notify';
 
 void registerServiceWorker();
 
+// Style de l'app (essai) : ?style=cinema|minimal|soiree, gardé sur l'appareil
+try {
+  const q = new URLSearchParams(location.search).get('style');
+  if (q) localStorage.setItem('mimo.style', q);
+  const st = localStorage.getItem('mimo.style');
+  if (st && st !== 'actuel') document.documentElement.dataset.style = st;
+} catch {
+  /* rien */
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

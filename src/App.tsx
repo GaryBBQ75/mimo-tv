@@ -475,7 +475,7 @@ export default function App() {
               Genres
             </button>
           </div>
-          {!profile.kinds && <p className="muted small toggle-help">Touche les catégories pour les allumer ou les éteindre : Pour toi ne te propose que celles en jaune.</p>}
+          {!profile.kinds && <p className="muted small toggle-help">Touche les catégories pour les allumer ou les éteindre : Pour toi ne te propose que celles cochées.</p>}
         </>
       )}
       </div>

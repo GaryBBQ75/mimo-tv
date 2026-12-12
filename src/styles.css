@@ -662,3 +662,52 @@ button.airing { cursor: pointer; }
 .channel__inl.clogo { width: 40px; height: 24px; border-radius: 6px; background: #e6e6ea; opacity: .9; }
 .channel__inl.clogo.is-dark { background: #34343a; }
 .channel__inl.clogo img { width: 86%; height: 80%; }
+
+
+/* ================= Styles à l'essai ================= */
+/* Titres concernés par la typo d'affichage */
+[data-style] .vban__title, [data-style] .card__title, [data-style] .hero__title, [data-style] .sheet__heading, [data-style] .channel__title, [data-style] .vrow__title { letter-spacing: -0.01em; }
+
+/* 1. Cinéma : noir chaud, or doux, titres à empattements */
+[data-style="cinema"] { --bg: #0b0a09; --surface: #15130f; --surface-2: #221f19; --line: #2f2b24; --text: #f3ede1; --text-2: #e6dfd1; --muted: #9d968a; --accent: #d9b26a; --accent-ink: #1a1408; }
+[data-style="cinema"] .vban__title, [data-style="cinema"] .card__title, [data-style="cinema"] .hero__title, [data-style="cinema"] .sheet__heading, [data-style="cinema"] .channel__title { font-family: 'Fraunces', Georgia, serif; font-weight: 600; }
+[data-style="cinema"] .vban__title { font-size: 22px; }
+[data-style="cinema"] .header__date { font-family: 'Fraunces', Georgia, serif; font-size: 17px; font-weight: 500; font-style: italic; color: var(--text); }
+[data-style="cinema"] .segmented { background: transparent; border: 1px solid var(--line); }
+[data-style="cinema"] .segmented button.is-on { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+[data-style="cinema"] .filters--toggle .chip--toggle.is-on { background: rgba(217,178,106,.14); border-color: rgba(217,178,106,.55); color: var(--accent); }
+[data-style="cinema"] .eyebrow { letter-spacing: .22em; font-weight: 600; }
+[data-style="cinema"] .topbar { background: linear-gradient(to bottom, rgba(11,10,9,.97) 70%, rgba(11,10,9,.85)); }
+[data-style="cinema"] .vban { border-radius: 6px; }
+[data-style="cinema"] .icon-btn { border-color: transparent; }
+[data-style="cinema"] .tabbar { background: rgba(11,10,9,.94); }
+
+/* 2. Minimal : noir pur, blanc, sans couleur sauf le direct */
+[data-style="minimal"] { --bg: #000; --surface: #111113; --surface-2: #1c1c1f; --line: #26262a; --text: #fff; --text-2: #f2f2f2; --muted: #8e8e93; --accent: #fff; --accent-ink: #000; }
+[data-style="minimal"] .segmented { background: #121214; }
+[data-style="minimal"] .vban__title, [data-style="minimal"] .card__title, [data-style="minimal"] .hero__title, [data-style="minimal"] .sheet__heading { font-family: Inter, system-ui, sans-serif; font-weight: 700; letter-spacing: -0.025em; }
+[data-style="minimal"] .vban { border-radius: 14px; background: transparent; }
+[data-style="minimal"] .vban .card__media { border-radius: 14px; }
+[data-style="minimal"] .vban__foot { padding: 8px 2px 4px; }
+[data-style="minimal"] .card__reason { color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-size: 11px; }
+[data-style="minimal"] .icon-btn { border-color: transparent; background: #141416; }
+[data-style="minimal"] .topbar { background: rgba(0,0,0,.92); }
+[data-style="minimal"] .tabbar { background: rgba(0,0,0,.92); border-top-color: #1a1a1d; }
+[data-style="minimal"] .header__date { color: var(--text); font-size: 17px; font-weight: 700; }
+
+/* 3. Soirée : bleu nuit, corail, cartes en verre */
+[data-style="soiree"] { --bg: #0d0b1a; --surface: rgba(255,255,255,.05); --surface-2: #241f3d; --line: #322b52; --text: #f2f0ff; --text-2: #e4e1fa; --muted: #a39fc0; --accent: #ff7a6b; --accent-ink: #1f0a07; }
+[data-style="soiree"] body { background: radial-gradient(120% 60% at 50% 0%, #2a1d52 0%, #0d0b1a 60%) fixed; font-family: Manrope, Inter, sans-serif; }
+[data-style="soiree"] .screen, [data-style="soiree"] body { font-family: Manrope, Inter, sans-serif; }
+[data-style="soiree"] .vban__title, [data-style="soiree"] .card__title, [data-style="soiree"] .hero__title, [data-style="soiree"] .sheet__heading, [data-style="soiree"] .channel__title { font-family: Manrope, Inter, sans-serif; font-weight: 800; }
+[data-style="soiree"] .segmented { background: rgba(255,255,255,.06); }
+[data-style="soiree"] .vban { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.07); border-radius: 24px; backdrop-filter: blur(10px); }
+[data-style="soiree"] .topbar { background: linear-gradient(to bottom, rgba(18,14,36,.92) 70%, rgba(18,14,36,.7)); }
+[data-style="soiree"] .tabbar { background: rgba(18,14,36,.9); border-top-color: rgba(255,255,255,.06); }
+[data-style="soiree"] .chip { border-color: rgba(255,255,255,.12); }
+[data-style="soiree"] .icon-btn { border-color: rgba(255,255,255,.12); background: rgba(255,255,255,.04); }
+[data-style="soiree"] .ambient { display: none; }
+/* Programme TV : logo plus grand au-dessus du titre */
+.channel__inl.clogo { width: 58px; height: 36px; border-radius: 8px; }
+.channels--logo-texte .channel__name { gap: 2px; }
+.channel__inl.clogo img { width: 92%; height: 88%; }
