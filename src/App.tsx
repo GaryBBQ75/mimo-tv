@@ -8,7 +8,6 @@ import { Poster } from './components/Poster';
 import { Progress } from './components/Progress';
 import { Channels } from './components/Channels';
 import { ChannelLogo } from './components/ChannelLogo';
-import { KindFilter, matchesFilter } from './components/KindFilter';
 import { Tastes, wantedKinds } from './components/Tastes';
 import { ChannelSheet } from './components/ChannelSheet';
 import { CsaBadge, RatingPill } from './components/Badges';
@@ -40,8 +39,6 @@ export default function App() {
   const [favSheet, setFavSheet] = useState(false);
   const [tastes, setTastes] = useState(false);
   const [nudge, setNudge] = useState<Kind | null>(null);
-  const [kind, setKind] = useState<Kind | 'all'>('all');
-  const [genre, setGenre] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [settings, setSettings] = useState(false);
   // Ce soir à deux : ouvert depuis l'app, ou via un lien ?duo=…
@@ -201,8 +198,8 @@ export default function App() {
   }, [tonight, when, now]);
 
   const candidates = useMemo(
-    () => inSlot.filter((f) => (kind === 'all' ? wantedKinds(profile).includes(f.kind) : matchesFilter(f, kind, genre))),
-    [inSlot, kind, genre, profile],
+    () => inSlot.filter((f) => wantedKinds(profile).includes(f.kind)),
+    [inSlot, profile],
   );
 
   const ranked = useMemo(() => rank(profile, candidates, seed), [profile, candidates, seed]);
@@ -293,6 +290,70 @@ export default function App() {
           : on ? `Tu suis ${f.title}` : `Tu ne suis plus ${f.title}`,
       );
   };
+
+
+  const vue = (() => {
+    try {
+      const q = new URLSearchParams(location.search).get('vue');
+      if (q) localStorage.setItem('mimo.vue', q);
+      return localStorage.getItem('mimo.vue') ?? 'carrousel';
+    } catch {
+      return 'carrousel';
+    }
+  })();
+  const actionsFor = (film: Film) => (
+    <span className="vact">
+      <button className="vact__btn" aria-label="Pas pour moi" onClick={(e) => { e.stopPropagation(); hide(film); }}>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+      <button className="vact__btn vact__btn--like" aria-label="J'aime" onClick={(e) => { e.stopPropagation(); signal(film, 'like'); }}>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" /></svg>
+      </button>
+    </span>
+  );
+  const row = ({ film, reason, discovery }: { film: Film; reason: string; discovery?: boolean }) => (
+    <article key={film.id} className="vrow">
+      <button className="vrow__main" onClick={() => open(film)}>
+        <span className="vrow__media">
+          <Poster title={film.title} poster={film.poster} className="vrow__img" />
+          <ChannelLogo channel={channelById.get(film.channelId)} fallback={film.channel} size="xs" className="vrow__clogo" />
+        </span>
+        <span className="vrow__body">
+          <span className={`card__reason ${discovery ? 'is-discovery' : ''}`}>{reason}</span>
+          <strong className="vrow__title">{film.title}</strong>
+          <span className="muted small vrow__meta">
+            {isOn(film, now) && <span className="live-dot" aria-hidden="true" />}
+            {[hhmm(film.start), kindLabel(film.kind), film.genres[0], durationLabel(film)].filter(Boolean).join(' · ')}
+          </span>
+        </span>
+      </button>
+      {actionsFor(film)}
+    </article>
+  );
+  const banner = ({ film, reason, discovery }: { film: Film; reason: string; discovery?: boolean }) => (
+    <article key={film.id} className="vban">
+      <button className="vban__main" onClick={() => open(film)}>
+        <span className="card__media">
+          <Poster title={film.title} poster={film.poster} big className="card__poster" />
+          <span className="card__corner"><RatingPill film={film} /><CsaBadge csa={film.csa} size="sm" /></span>
+          <span className="card__badge">
+            <ChannelLogo channel={channelById.get(film.channelId)} fallback={film.channel} size="xs" />
+            {isOn(film, now) && <span className="live-dot" aria-hidden="true" />}
+            {hhmm(film.start)}
+          </span>
+          <span className="vban__over">
+            <span className={`card__reason ${discovery ? 'is-discovery' : ''}`}>{reason}</span>
+            <strong className="vban__title">{film.title}</strong>
+            <span className="vban__meta">{[kindLabel(film.kind), film.genres[0], durationLabel(film)].filter(Boolean).join(' · ')}</span>
+          </span>
+        </span>
+      </button>
+      <div className="vban__foot">
+        <Progress film={film} now={now} />
+        {actionsFor(film)}
+      </div>
+    </article>
+  );
 
   return (
     <main className="screen">
@@ -391,19 +452,37 @@ export default function App() {
 
       {tab === 'pourtoi' && tonight && (
         <>
-          <KindFilter films={inSlot} kind={kind} genre={genre} onKind={setKind} onGenre={setGenre} allowed={wantedKinds(profile)} onCustomize={() => setTastes(true)} />
-
-          {!profile.kinds && (
-            <div className="hint hint--tastes">
-              <p><strong>Qu'est-ce que tu aimes regarder ?</strong> Films, séries, sport… Choisis, et Pour toi ne te propose que ça.</p>
-              <button className="link" onClick={() => setTastes(true)}>Choisir</button>
-            </div>
-          )}
+          <div className="filters filters--toggle" role="group" aria-label="Ce que j'aime regarder">
+            {KINDS.filter((k) => inSlot.some((f) => f.kind === k.id) || wantedKinds(profile).includes(k.id)).map((k) => {
+              const on = wantedKinds(profile).includes(k.id);
+              return (
+                <button
+                  key={k.id}
+                  aria-pressed={on}
+                  className={`chip chip--toggle ${on ? 'is-on' : ''}`}
+                  onClick={() => {
+                    const cur = wantedKinds(profile);
+                    const next = on ? cur.filter((x) => x !== k.id) : [...cur, k.id];
+                    if (next.length) update({ ...profile, kinds: next });
+                    else flash('Garde au moins une catégorie');
+                  }}
+                >
+                  {on && <span aria-hidden="true">✓ </span>}
+                  {k.plural}
+                </button>
+              );
+            })}
+            <button className="chip chip--tune" onClick={() => setTastes(true)} aria-label="Mes genres préférés">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
+              Genres
+            </button>
+          </div>
+          {!profile.kinds && <p className="muted small toggle-help">Touche les catégories pour les allumer ou les éteindre : Pour toi ne te propose que celles en jaune.</p>}
 
           {nudge && (
             <div className="hint">
               <p>Tu passes souvent {KINDS.find((k) => k.id === nudge)?.plural.toLowerCase()}. Ne plus en proposer ?</p>
-              <button className="link" onClick={() => { update({ ...profile, kinds: wantedKinds(profile).filter((k) => k !== nudge) }); setNudge(null); if (kind === nudge) setKind('all'); }}>Oui</button>
+              <button className="link" onClick={() => { update({ ...profile, kinds: wantedKinds(profile).filter((k) => k !== nudge) }); setNudge(null); }}>Oui</button>
               <button className="link muted" onClick={() => { update({ ...profile, kinds: wantedKinds(profile) }); setNudge(null); }}>Non</button>
             </div>
           )}
@@ -464,38 +543,49 @@ export default function App() {
           {top.length > 0 && (
             <section className="stack">
               <h2 className="eyebrow eyebrow--accent">{when === 'now' ? 'À voir maintenant' : 'À voir ce soir'}</h2>
+              {vue === 'carrousel' ? (
               <div className="carousel">
-                {top.map(({ film, reason, discovery }) => (
-                  <article key={film.id} className="card">
-                    <button className="card__main" onClick={() => open(film)}>
-                      <span className="card__media">
-                        <Poster title={film.title} poster={film.poster} big className="card__poster" />
-                        <span className="card__corner">
-                          <RatingPill film={film} />
-                          <CsaBadge csa={film.csa} size="sm" />
+                  {top.map(({ film, reason, discovery }) => (
+                    <article key={film.id} className="card">
+                      <button className="card__main" onClick={() => open(film)}>
+                        <span className="card__media">
+                          <Poster title={film.title} poster={film.poster} big className="card__poster" />
+                          <span className="card__corner">
+                            <RatingPill film={film} />
+                            <CsaBadge csa={film.csa} size="sm" />
+                          </span>
+                          <span className="card__badge">
+                            <ChannelLogo channel={channelById.get(film.channelId)} fallback={film.channel} size="xs" />
+                            {isOn(film, now) && <span className="live-dot" aria-hidden="true" />}
+                            {hhmm(film.start)}
+                          </span>
                         </span>
-                        <span className="card__badge">
-                          <ChannelLogo channel={channelById.get(film.channelId)} fallback={film.channel} size="xs" />
-                          {isOn(film, now) && <span className="live-dot" aria-hidden="true" />}
-                          {hhmm(film.start)}
+                        <span className="card__body">
+                          <span className={`card__reason ${discovery ? 'is-discovery' : ''}`}>{reason}</span>
+                          <strong className="card__title">{film.title}</strong>
+                          <span className="muted small card__meta">
+                            {[kindLabel(film.kind), film.genres[0], durationLabel(film)].filter(Boolean).join(' · ')}
+                          </span>
+                          <Progress film={film} now={now} />
                         </span>
-                      </span>
-                      <span className="card__body">
-                        <span className={`card__reason ${discovery ? 'is-discovery' : ''}`}>{reason}</span>
-                        <strong className="card__title">{film.title}</strong>
-                        <span className="muted small card__meta">
-                          {[kindLabel(film.kind), film.genres[0], durationLabel(film)].filter(Boolean).join(' · ')}
-                        </span>
-                        <Progress film={film} now={now} />
-                      </span>
-                    </button>
-                    <div className="card__actions">
-                      <button className="btn btn--ghost btn--sm" onClick={() => hide(film)}>Pas pour moi</button>
-                      <button className="btn btn--primary btn--sm" onClick={() => signal(film, 'like')}>J'aime</button>
-                    </div>
-                  </article>
-                ))}
-              </div>
+                      </button>
+                      <div className="card__actions">
+                        <button className="btn btn--ghost btn--sm" onClick={() => hide(film)}>Pas pour moi</button>
+                        <button className="btn btn--primary btn--sm" onClick={() => signal(film, 'like')}>J'aime</button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : vue === 'liste' ? (
+                <div className="vlist">{ranked.slice(0, 12).map(row)}</div>
+              ) : vue === 'flux' ? (
+                <div className="vfeed">{ranked.slice(0, 8).map(banner)}</div>
+              ) : (
+                <div className="vfeed">
+                  {ranked.slice(0, 1).map(banner)}
+                  <div className="vlist">{ranked.slice(1, 10).map(row)}</div>
+                </div>
+              )}
             </section>
           )}
 
@@ -527,7 +617,7 @@ export default function App() {
             </section>
           )}
 
-          {rest.length > 0 && (
+          {rest.length > 0 && vue === 'carrousel' && (
             <section className="stack">
               <h2 className="eyebrow">Aussi à ce moment · {rest.length}</h2>
               {restKinds.map((k) => {
