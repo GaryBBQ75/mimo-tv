@@ -627,3 +627,11 @@ button.airing { cursor: pointer; }
 .clogo--md { width: 60px; height: 44px; border-radius: 9px; }
 .theme__logos { width: 86px; }
 .theme__logos .clogo { margin-right: -18px; }
+
+/* Flux : carte épurée, croix discrète */
+.vban { position: relative; }
+.vban__x { position: absolute; top: 10px; right: 10px; z-index: 2; width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(0,0,0,.55); color: rgba(255,255,255,.9); display: flex; align-items: center; justify-content: center; cursor: pointer; backdrop-filter: blur(6px); }
+.vban .card__corner { right: 50px; top: 14px; }
+.vban__foot { padding: 0 14px 12px; }
+.vban__foot:empty { display: none; }
+.btn--heart svg { color: var(--accent); }

@@ -132,6 +132,10 @@ export function FilmSheet(p: Props) {
             Bande-annonce
           </a>
         )}
+        <button className="btn btn--ghost btn--heart" onClick={() => p.onSignal('like')} aria-label="J'aime">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.4.7-1.3 2.2-2.4 4.3-2.4 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z" /></svg>
+          J'aime
+        </button>
         {!started && (
           <button className={`btn ${reminded ? 'btn--primary' : 'btn--ghost'}`} aria-pressed={reminded} onClick={p.onToggleReminder}>
             {reminded ? `Rappel ${profile.notifyBefore} min avant` : 'Me rappeler'}
@@ -273,7 +277,6 @@ export function FilmSheet(p: Props) {
         <div className="taste">
           <span className="muted small">Ton avis affine tes suggestions</span>
           <div className="row">
-            <button className="btn btn--ghost btn--sm" onClick={() => p.onSignal('like')}>J'aime</button>
             <button className="btn btn--ghost btn--sm" onClick={() => p.onSignal('watched')}>Déjà vu</button>
             <button className="btn btn--ghost btn--sm" onClick={p.onHide}>Pas pour moi</button>
           </div>
