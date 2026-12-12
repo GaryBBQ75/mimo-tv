@@ -294,13 +294,8 @@ export default function App() {
           <img src={assetUrl((top[0].film.backdrop || top[0].film.poster)!)} alt="" />
         </div>
       )}
-      <header className={`header ${tab === 'chaines' ? 'header--compact' : ''}`}>
-        {tab === 'pourtoi' ? (
-          <div>
-            <span className="muted small">{todayLabel()}</span>
-            <h1 className="title title--xl">Mimo TV</h1>
-          </div>
-        ) : searching ? (
+      <header className="header header--compact">
+        {tab === 'chaines' && searching ? (
           <label className="search search--inline">
             <span className="sr-only">Rechercher un programme</span>
             <input autoFocus type="search" placeholder="Titre, acteur, équipe…" value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -550,17 +545,18 @@ export default function App() {
 
       <nav className="tabbar" aria-label="Navigation">
         <button aria-current={tab === 'pourtoi' ? 'page' : undefined} className={tab === 'pourtoi' ? 'is-on' : ''} onClick={() => setTab('pourtoi')}>
-          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-            <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" />
+            <circle cx="12" cy="12" r="2.5" />
           </svg>
           Pour toi
         </button>
         <button aria-current={tab === 'chaines' ? 'page' : undefined} className={tab === 'chaines' ? 'is-on' : ''} onClick={() => setTab('chaines')}>
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="6" width="18" height="13" rx="2" />
-            <path d="M8 2l4 4 4-4" />
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
           </svg>
-          Chaînes
+          Programme TV
         </button>
       </nav>
 

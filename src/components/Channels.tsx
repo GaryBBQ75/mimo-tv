@@ -161,7 +161,7 @@ export function Channels({ profile, channels, films, at, now, onOpen, onOpenChan
               <div className="list-tools">
                 <span className="list-tools__sort" role="group" aria-label="Tri">
                   <button aria-pressed={sort === 'mine'} className={sort === 'mine' ? 'is-on' : ''} onClick={() => setSort('mine')}>Mon ordre</button>
-                  <button aria-pressed={sort === 'pourtoi'} className={sort === 'pourtoi' ? 'is-on' : ''} onClick={() => { setSort('pourtoi'); setReorder(false); }}>Pour toi</button>
+                  <button aria-pressed={sort === 'pourtoi'} className={sort === 'pourtoi' ? 'is-on' : ''} onClick={() => { setSort('pourtoi'); setReorder(false); }}>Selon mes goûts</button>
                 </span>
                 {sort === 'mine' && (
                   <button className="list-tools__link" onClick={() => setReorder((v) => !v)}>

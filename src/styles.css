@@ -547,3 +547,18 @@ button.airing { cursor: pointer; }
 .ctile__fav { position: absolute; top: 0; right: 0; width: 30px; height: 26px; border: 0; background: none; color: var(--muted); font-size: 15px; line-height: 1; cursor: pointer; padding: 0; }
 .ctile__fav.is-on { color: var(--accent); }
 .ctile:not(.is-on) .ctile__fav { opacity: 0.5; }
+
+/* En-tête identique sur les deux pages, plus compact sur mobile */
+.header, .header--compact { min-height: 40px; }
+.header__date { font-size: 14px; color: var(--text-2); }
+.header .icon-btn { width: 40px; height: 40px; }
+.header .header__actions { gap: 8px; }
+@media (max-width: 560px) {
+  .screen { gap: 14px; padding-top: max(12px, env(safe-area-inset-top)); padding-left: 16px; padding-right: 16px; }
+  .filters { margin-left: -16px; margin-right: -16px; padding: 0 16px; }
+  .segmented { margin-top: -4px; }
+  .segmented button { min-height: 36px; font-size: 14px; }
+  .filters { margin-top: -6px; }
+  .filters .chip { min-height: 34px; padding: 0 12px; font-size: 13.5px; }
+  .list-tools { margin-top: -4px; }
+}
