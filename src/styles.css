@@ -619,3 +619,11 @@ button.airing { cursor: pointer; }
 .vban__foot { display: flex; align-items: center; gap: 12px; padding: 8px 14px 10px; }
 .vban__foot .progress-line { flex: 1; }
 .vban .card__badge { top: 12px; bottom: auto; left: 12px; }
+
+/* Logos de chaînes plus grands et plus lisibles */
+.clogo img { width: 88%; height: 84%; }
+.clogo--xs { width: 46px; height: 32px; border-radius: 7px; }
+.clogo--sm { width: 54px; height: 38px; border-radius: 8px; }
+.clogo--md { width: 60px; height: 44px; border-radius: 9px; }
+.theme__logos { width: 86px; }
+.theme__logos .clogo { margin-right: -18px; }
