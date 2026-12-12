@@ -643,3 +643,13 @@ button.airing { cursor: pointer; }
 .topbar .filters { margin-top: 0; }
 @media (min-width: 561px) { .topbar { margin: -24px -20px 0; padding: 24px 20px 10px; } }
 .screen > .topbar { position: sticky !important; z-index: 20 !important; }
+
+/* Programme TV : emplacements du logo (essai) */
+.channels--logo-gauche .channel__clogo, .channels--logo-haut .channel__clogo, .channels--logo-texte .channel__clogo { display: none; }
+.channel__lead, .channel__side { flex: none; border: 0; padding: 0; background: none; cursor: pointer; }
+.channel__lead .clogo { width: 58px; height: 42px; }
+.channel__side { align-self: flex-start; margin-top: 2px; }
+.channel__side .clogo { width: 58px; height: 42px; }
+.channel__inl { vertical-align: middle; margin-right: 8px; }
+.channels--logo-texte .channel__name { display: flex; align-items: center; font-size: 13px; }
+.channels--logo-haut .channel__name { font-size: 13px; }

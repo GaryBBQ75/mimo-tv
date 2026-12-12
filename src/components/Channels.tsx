@@ -108,6 +108,22 @@ export function Channels({ profile, channels, films, at, now, onOpen, onOpenChan
     onChange({ ...profile, channelOrder: order });
   };
 
+  // Emplacement du logo (essai) : coin, gauche, haut, texte
+  const logoMode = (() => {
+    try {
+      const q = new URLSearchParams(location.search).get('logos');
+      if (q) localStorage.setItem('mimo.logos', q);
+      return localStorage.getItem('mimo.logos') ?? 'coin';
+    } catch {
+      return 'coin';
+    }
+  })();
+  const logoBtn = (c: Channel, cls: string, size: 'xs' | 'sm' | 'md' = 'md') => (
+    <button className={cls} onClick={() => onOpenChannel(c.id)} aria-label={`Programme de la journée sur ${c.name}`}>
+      <ChannelLogo channel={c} fallback={c.name} size={size} />
+    </button>
+  );
+
   // Vignette : visuel du programme, avec le logo de la chaîne en petit dans le coin
   // Toucher le logo ouvre la journée de la chaîne ; toucher l'image ouvre le programme
   const thumb = (c: Channel, f?: Film) => (
@@ -169,7 +185,7 @@ export function Channels({ profile, channels, films, at, now, onOpen, onOpenChan
                   </button>
                 )}
               </div>
-              <ul className="channels">
+              <ul className={`channels channels--logo-${logoMode}`}>
                 {rows.length === 0 && <li className="muted small">Aucune chaîne ne diffuse ce type de programme dans les 3 prochaines heures.</li>}
                 {rows.map(({ c, current, next }) => {
                   const fav = !!profile.favorites[c.id];
@@ -181,12 +197,14 @@ export function Channels({ profile, channels, films, at, now, onOpen, onOpenChan
                           <button aria-label={`Descendre ${c.name}`} onClick={() => move(c.id, 1)}>↓</button>
                         </span>
                       )}
+                      {logoMode === 'gauche' && logoBtn(c, 'channel__lead')}
                       {thumb(c, current)}
                       {current ? (
                         <button className="channel__body" onClick={() => onOpen(current)}>
                           <span className="channel__name">
                             {fav && <span className="channel__favmark" aria-label="Favorite">★</span>}
-                            {c.name} · {hhmm(current.start)}–{hhmm(new Date(stopOf(current)).toISOString())}
+                            {logoMode === 'texte' && <ChannelLogo channel={c} fallback={c.name} size="sm" className="channel__inl" />}
+                            {logoMode === 'coin' ? `${c.name} · ` : ''}{hhmm(current.start)}–{hhmm(new Date(stopOf(current)).toISOString())}
                             {current.csa && <CsaBadge csa={current.csa} size="sm" />}
                           </span>
                           <span className="channel__title">
@@ -207,6 +225,7 @@ export function Channels({ profile, channels, films, at, now, onOpen, onOpenChan
                           <span className="muted small">Pas de programme connu</span>
                         </span>
                       )}
+                      {logoMode === 'haut' && logoBtn(c, 'channel__side')}
                     </li>
                   );
                 })}
