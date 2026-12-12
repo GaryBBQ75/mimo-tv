@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { KINDS, type Channel, type Film, type Signal, type Tonight } from '../types';
 import { channelReceived, showKey, type Profile } from '../profile';
 import { Sheet } from './Sheet';
@@ -31,7 +32,11 @@ const initials = (name: string) =>
     .join('')
     .toUpperCase();
 
+const VIDEO_TYPE: Record<string, string> = { Trailer: 'Bande-annonce', Teaser: 'Teaser', Clip: 'Extrait', Featurette: 'Coulisses' };
+
 export function FilmSheet(p: Props) {
+  const [playing, setPlaying] = useState<string | null>(null);
+  const [zoom, setZoom] = useState<string | null>(null);
   const { film, tonight, channel, now, profile } = p;
   const channelsById = new Map(tonight.channels.map((c) => [c.id, c]));
   const key = showKey(film.title);
@@ -116,7 +121,12 @@ export function FilmSheet(p: Props) {
             {onAir ? 'Regarder en direct' : `Ouvrir ${live.label}`}
           </a>
         )}
-        {film.trailer && (
+        {film.videos?.length ? (
+          <button className="btn btn--ghost" onClick={() => { setPlaying(film.videos![0].key); document.getElementById('extraits')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }}>
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+            Bande-annonce
+          </button>
+        ) : film.trailer && (
           <a className="btn btn--ghost" href={film.trailer} target="_blank" rel="noreferrer">
             <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
             Bande-annonce
@@ -133,6 +143,49 @@ export function FilmSheet(p: Props) {
       </div>
 
       <Ratings film={film} />
+
+      {film.videos && film.videos.length > 0 && (
+        <section className="sheet__section" id="extraits">
+          <h3 className="eyebrow">{film.videos.length > 1 ? 'Extraits' : 'Bande-annonce'}</h3>
+          {playing && (
+            <div className="player">
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${playing}?autoplay=1&playsinline=1&rel=0`}
+                title="Extrait vidéo"
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowFullScreen
+              />
+            </div>
+          )}
+          <div className="rail">
+            {film.videos.map((v) => (
+              <button key={v.key} className={`vthumb ${playing === v.key ? 'is-on' : ''}`} onClick={() => setPlaying(v.key)}>
+                <img src={`https://i.ytimg.com/vi/${v.key}/mqdefault.jpg`} alt="" loading="lazy" />
+                <span className="vthumb__play" aria-hidden="true">▶</span>
+                <span className="vthumb__name">{v.name || VIDEO_TYPE[v.type]}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {film.stills && film.stills.length > 0 && (
+        <section className="sheet__section">
+          <h3 className="eyebrow">Images</h3>
+          <div className="rail">
+            {film.stills.map((src) => (
+              <button key={src} className="still" onClick={() => setZoom(src)} aria-label="Agrandir l'image">
+                <img src={src} alt="" loading="lazy" />
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+      {zoom && (
+        <button className="zoom" onClick={() => setZoom(null)} aria-label="Fermer l'image">
+          <img src={zoom} alt="" />
+        </button>
+      )}
 
       {film.tagline && <p className="tagline">« {film.tagline} »</p>}
       {film.synopsis && <p className="sheet__synopsis">{film.synopsis}</p>}

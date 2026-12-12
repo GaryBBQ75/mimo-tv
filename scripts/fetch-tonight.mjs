@@ -308,6 +308,7 @@ async function tmdb(path, params) {
   url.searchParams.set('api_key', TMDB_KEY);
   url.searchParams.set('language', 'fr-FR');
   url.searchParams.set('include_video_language', 'fr,en');
+  url.searchParams.set('include_image_language', 'fr,null');
   for (const [k, v] of Object.entries(params ?? {})) if (v) url.searchParams.set(k, v);
   const res = await fetch(url);
   if (!res.ok) throw new Error(`TMDB ${path} : HTTP ${res.status}`);
@@ -361,7 +362,18 @@ function fromTmdb(film, d, { isTv }) {
   const crew = (d.credits?.crew ?? []).filter((c) => crewJobs[c.job]).slice(0, 8).map((c) => ({ job: crewJobs[c.job], name: c.name }));
   const createdBy = isTv ? (d.created_by ?? []).map((c) => c.name) : [];
   const directors = createdBy.length ? createdBy : crew.filter((c) => c.job === 'Réalisation').map((c) => c.name);
-  const trailer = (d.videos?.results ?? []).find((v) => v.site === 'YouTube' && /Trailer|Teaser/.test(v.type));
+  const TYPE_RANK = { Trailer: 0, Teaser: 1, Clip: 2, Featurette: 3 };
+  const videos = (d.videos?.results ?? [])
+    .filter((v) => v.site === 'YouTube' && v.type in TYPE_RANK)
+    .sort((a, b) => (a.iso_639_1 === 'fr' ? 0 : 1) - (b.iso_639_1 === 'fr' ? 0 : 1) || TYPE_RANK[a.type] - TYPE_RANK[b.type])
+    .slice(0, 4)
+    .map((v) => ({ key: v.key, name: v.name, type: v.type }));
+  const trailer = videos[0];
+  const stills = (d.images?.backdrops ?? [])
+    .filter((i) => i.file_path !== d.backdrop_path)
+    .sort((a, b) => b.vote_average - a.vote_average)
+    .slice(0, 8)
+    .map((i) => IMG(i.file_path, 'w780'));
   const tmdbRating = d.vote_count > 50 ? [{ source: 'TMDB', score: Math.round(d.vote_average * 10) / 10, display: (Math.round(d.vote_average * 10) / 10).toFixed(1) }] : [];
   // Signalétique française si le flux ne l'a pas donnée
   let csa = film.csa;
@@ -389,6 +401,8 @@ function fromTmdb(film, d, { isTv }) {
     poster: film.poster ?? IMG(d.poster_path, 'w500'),
     backdrop: IMG(d.backdrop_path, 'w780'),
     trailer: trailer ? `https://www.youtube.com/watch?v=${trailer.key}` : undefined,
+    videos: videos.length ? videos : undefined,
+    stills: stills.length ? stills : undefined,
     rating: tmdbRating[0]?.score,
     ratings: [...(film.ratings ?? []), ...tmdbRating],
     imdbId: d.imdb_id ?? d.external_ids?.imdb_id,
@@ -406,8 +420,8 @@ async function enrich(film) {
     const hit = search.results?.[0];
     if (!hit) return film;
     const d = isTv
-      ? await tmdb(`/tv/${hit.id}`, { append_to_response: 'credits,videos,content_ratings,external_ids' })
-      : await tmdb(`/movie/${hit.id}`, { append_to_response: 'credits,videos,release_dates' });
+      ? await tmdb(`/tv/${hit.id}`, { append_to_response: 'credits,videos,images,content_ratings,external_ids' })
+      : await tmdb(`/movie/${hit.id}`, { append_to_response: 'credits,videos,images,release_dates' });
     const out = fromTmdb(film, d, { isTv });
     const extra = await omdbRatings(out.imdbId);
     if (extra.length) out.ratings = [...extra, ...out.ratings.filter((r) => !extra.some((e) => e.source === r.source))];

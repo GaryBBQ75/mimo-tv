@@ -75,6 +75,10 @@ export interface Film {
   /** Autres crédits : scénario, musique, présentation… */
   crew?: { job: string; name: string }[];
   /** Lien vers la bande-annonce */
+  /** Extraits YouTube (bande-annonce, teaser, extraits), le français d'abord */
+  videos?: { key: string; name: string; type: string }[];
+  /** Images du film (TMDB) */
+  stills?: string[];
   trailer?: string;
   flags?: { rerun?: boolean; premiere?: boolean; hd?: boolean; subtitles?: boolean; audioDescription?: boolean; vost?: boolean };
   part: Part;
