@@ -653,3 +653,12 @@ button.airing { cursor: pointer; }
 .channel__inl { vertical-align: middle; margin-right: 8px; }
 .channels--logo-texte .channel__name { display: flex; align-items: center; font-size: 13px; }
 .channels--logo-haut .channel__name { font-size: 13px; }
+
+/* Option C : petit logo discret, visuel à la hauteur de la ligne */
+.channels--logo-texte .channel { align-items: stretch; }
+.channels--logo-texte .channel__thumb { align-self: stretch; width: 128px; height: auto; min-height: 84px; }
+.channels--logo-texte .channel__thumb-img { position: absolute; inset: 0; }
+.channels--logo-texte .channel__poster { position: absolute; inset: 0; width: 100%; height: 100% !important; object-fit: cover; }
+.channel__inl.clogo { width: 40px; height: 24px; border-radius: 6px; background: #e6e6ea; opacity: .9; }
+.channel__inl.clogo.is-dark { background: #34343a; }
+.channel__inl.clogo img { width: 86%; height: 80%; }

@@ -113,9 +113,9 @@ export function Channels({ profile, channels, films, at, now, onOpen, onOpenChan
     try {
       const q = new URLSearchParams(location.search).get('logos');
       if (q) localStorage.setItem('mimo.logos', q);
-      return localStorage.getItem('mimo.logos') ?? 'coin';
+      return localStorage.getItem('mimo.logos') ?? 'texte';
     } catch {
-      return 'coin';
+      return 'texte';
     }
   })();
   const logoBtn = (c: Channel, cls: string, size: 'xs' | 'sm' | 'md' = 'md') => (
