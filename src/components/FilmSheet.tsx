@@ -56,7 +56,7 @@ export function FilmSheet(p: Props) {
     ? new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(tonight.laterUntil))
     : null;
   const isFilm = film.kind === 'film';
-  const hero = film.backdrop ?? film.poster;
+  const hero = film.backdrop ?? film.posterHd ?? film.poster;
   const { bg } = colorsFor(film.title);
   const kindLabel = KINDS.find((k) => k.id === film.kind)?.label ?? 'Programme';
 

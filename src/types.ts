@@ -69,6 +69,8 @@ export interface Film {
   season?: number;
   episode?: number;
   /** Image large (paysage) pour le haut de la fiche */
+  /** Visuel en grande taille (pour les grandes cartes et la fiche) */
+  posterHd?: string;
   backdrop?: string;
   /** Casting détaillé : rôle et photo si dispo */
   castDetails?: { name: string; role?: string; photo?: string }[];

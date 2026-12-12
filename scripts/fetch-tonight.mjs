@@ -477,14 +477,14 @@ if (TMDB_KEY) {
 
 // ---------- Visuels : téléchargés et redimensionnés, servis par l'app elle-même ----------
 
-async function downloadImage(sharp, url, file, width) {
+async function downloadImage(sharp, url, file, width, quality = 72) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 10_000);
   try {
     const res = await fetch(url, { signal: ctrl.signal });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const buf = Buffer.from(await res.arrayBuffer());
-    await sharp(buf).resize({ width, withoutEnlargement: true }).webp({ quality: 72 }).toFile(file);
+    await sharp(buf).resize({ width, withoutEnlargement: true }).webp({ quality }).toFile(file);
     return true;
   } catch {
     return false;
@@ -527,7 +527,7 @@ async function downloadLogos(channelList) {
       if (!c.logo) continue;
       const name = `${createHash('sha1').update(c.logo).digest('hex').slice(0, 16)}.webp`;
       const file = resolve(dir, name);
-      c.logo = (await downloadImage(sharp, c.logo, file, 120)) ? `logos/${name}` : undefined;
+      c.logo = (await downloadImage(sharp, c.logo, file, 240, 90)) ? `logos/${name}` : undefined;
       if (c.logo) c.logoDark = await isLightLogo(sharp, file);
     }
   };
@@ -535,6 +535,8 @@ async function downloadLogos(channelList) {
   console.log(`${channelList.filter((c) => c.logo).length} logos téléchargés`);
   return channelList;
 }
+
+const BUILD_AT = Date.now();
 
 async function downloadPosters(list) {
   let sharp;
@@ -563,7 +565,16 @@ async function downloadPosters(list) {
           }),
         );
       }
+      // Grande version nette pour ce qui peut être proposé en grand (soirée, et les 8 prochaines heures)
+      const soon = Date.parse(f.stop ?? f.start) > BUILD_AT && Date.parse(f.start) < BUILD_AT + 8 * 3600_000;
+      const wantHd = f.kind !== 'autre' && (f.part === 'prime' || f.part === 'seconde' || soon);
+      const src = f.poster;
       f.poster = (await cache.get(name)) ? `posters/${name}` : undefined;
+      if (f.poster && wantHd) {
+        const hd = name.replace('.webp', '-hd.webp');
+        if (!cache.has(hd)) cache.set(hd, downloadImage(sharp, src, resolve(POSTERS_DIR, hd), 1100, 82));
+        if (await cache.get(hd)) f.posterHd = `posters/${hd}`;
+      }
     }
   };
   await Promise.all(Array.from({ length: 8 }, worker));

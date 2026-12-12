@@ -12,6 +12,8 @@ export interface Profile {
   bouquets: Bouquet[];
   /** Ciné+ OCS séparé du cinéma (décembre 2026) : déjà repris dans ce profil */
   migCineplus?: boolean;
+  /** Programmes écartés par la croix des cartes (retirée le 12/12/2026) : remis une fois */
+  migHidden1?: boolean;
   /** Chaînes retirées, même si leur bouquet est actif */
   excluded: Record<string, true>;
   /** Chaînes ajoutées une par une, hors bouquet actif */
@@ -80,6 +82,10 @@ export function loadProfile(): Profile {
       // Ciné+ et OCS avaient leur place dans « Cinéma » : qui l'avait activé les garde
       if (out.bouquets.includes('cinema') && !out.bouquets.includes('cineplus')) out.bouquets = [...out.bouquets, 'cineplus'];
       out.migCineplus = true;
+    }
+    if (!out.migHidden1) {
+      out.hidden = {};
+      out.migHidden1 = true;
     }
     return out;
   } catch {

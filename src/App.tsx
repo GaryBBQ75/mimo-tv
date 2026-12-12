@@ -292,6 +292,21 @@ export default function App() {
   };
 
 
+  // Haut de page : se replie quand on descend, revient dès qu'on remonte
+  const [barHidden, setBarHidden] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 8) return;
+      setBarHidden(y > last && y > 120);
+      last = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  useEffect(() => setBarHidden(false), [tab]);
+
   const vue = (() => {
     try {
       const q = new URLSearchParams(location.search).get('vue');
@@ -334,7 +349,7 @@ export default function App() {
     <article key={film.id} className="vban">
       <button className="vban__main" onClick={() => open(film)}>
         <span className="card__media">
-          <Poster title={film.title} poster={film.poster} big className="card__poster" />
+          <Poster title={film.title} poster={film.posterHd ?? film.poster} big className="card__poster" />
           <span className="card__corner"><RatingPill film={film} /><CsaBadge csa={film.csa} size="sm" /></span>
           <span className="card__badge">
             <ChannelLogo channel={channelById.get(film.channelId)} fallback={film.channel} size="xs" />
@@ -361,6 +376,7 @@ export default function App() {
           <img src={assetUrl((top[0].film.backdrop || top[0].film.poster)!)} alt="" />
         </div>
       )}
+      <div className={`topbar ${barHidden ? 'is-hidden' : ''}`}>
       <header className="header header--compact">
         {tab === 'chaines' && searching ? (
           <label className="search search--inline">
@@ -432,23 +448,6 @@ export default function App() {
           </button>
         ))}
       </div>}
-
-      {followedLive.length > 0 && (
-        <div className="live-banner" role="status">
-          {followedLive.slice(0, 3).map((f) => (
-            <button key={f.id} onClick={() => open(f)}>
-              <span className="live-dot" aria-hidden="true" />
-              <span className="live-banner__text">
-                <strong>{f.title}</strong> {isOn(f, now) ? 'en cours' : `à ${hhmm(f.start)}`} sur {f.channel}
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
-
-      {error && <p className="notice">Impossible de charger le programme : {error}</p>}
-      {!tonight && !error && <p className="muted">Chargement du programme…</p>}
-
       {tab === 'pourtoi' && tonight && (
         <>
           <div className="filters filters--toggle" role="group" aria-label="Ce que j'aime regarder">
@@ -477,6 +476,28 @@ export default function App() {
             </button>
           </div>
           {!profile.kinds && <p className="muted small toggle-help">Touche les catégories pour les allumer ou les éteindre : Pour toi ne te propose que celles en jaune.</p>}
+        </>
+      )}
+      </div>
+
+      {followedLive.length > 0 && (
+        <div className="live-banner" role="status">
+          {followedLive.slice(0, 3).map((f) => (
+            <button key={f.id} onClick={() => open(f)}>
+              <span className="live-dot" aria-hidden="true" />
+              <span className="live-banner__text">
+                <strong>{f.title}</strong> {isOn(f, now) ? 'en cours' : `à ${hhmm(f.start)}`} sur {f.channel}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {error && <p className="notice">Impossible de charger le programme : {error}</p>}
+      {!tonight && !error && <p className="muted">Chargement du programme…</p>}
+
+      {tab === 'pourtoi' && tonight && (
+        <>
 
           {nudge && (
             <div className="hint">
@@ -548,7 +569,7 @@ export default function App() {
                     <article key={film.id} className="card">
                       <button className="card__main" onClick={() => open(film)}>
                         <span className="card__media">
-                          <Poster title={film.title} poster={film.poster} big className="card__poster" />
+                          <Poster title={film.title} poster={film.posterHd ?? film.poster} big className="card__poster" />
                           <span className="card__corner">
                             <RatingPill film={film} />
                             <CsaBadge csa={film.csa} size="sm" />

@@ -635,3 +635,11 @@ button.airing { cursor: pointer; }
 .vban__foot { padding: 0 14px 12px; }
 .vban__foot:empty { display: none; }
 .btn--heart svg { color: var(--accent); }
+
+/* Haut de page qui se replie au défilement */
+.topbar { position: sticky; top: 0; z-index: 20; display: flex; flex-direction: column; gap: 12px; margin: calc(-1 * max(12px, env(safe-area-inset-top))) -16px 0; padding: max(12px, env(safe-area-inset-top)) 16px 10px; background: linear-gradient(to bottom, rgba(14,14,16,.96) 70%, rgba(14,14,16,.82)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: transform .28s ease, box-shadow .28s ease; }
+.topbar.is-hidden { transform: translateY(-110%); }
+.topbar .segmented { margin-top: 0; }
+.topbar .filters { margin-top: 0; }
+@media (min-width: 561px) { .topbar { margin: -24px -20px 0; padding: 24px 20px 10px; } }
+.screen > .topbar { position: sticky !important; z-index: 20 !important; }

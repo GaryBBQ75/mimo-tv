@@ -151,6 +151,11 @@ export function Settings({ profile, onChange, onClose, account, providers, signi
           >
             {resetArmed ? 'Confirmer : effacer mes goûts ?' : 'Effacer mes goûts'}
           </button>
+          {Object.keys(profile.hidden).length > 0 && (
+            <button className="link" onClick={() => onChange({ ...profile, hidden: {} })}>
+              Remettre les programmes écartés ({Object.keys(profile.hidden).length})
+            </button>
+          )}
         </section>
         {account && (
           <button

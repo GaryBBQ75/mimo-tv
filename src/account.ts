@@ -109,7 +109,10 @@ export function mergeProfiles(local: Profile, remote: Profile): Profile {
     ...base,
     favorites: { ...local.favorites, ...remote.favorites },
     followed: { ...local.followed, ...remote.followed },
-    hidden: { ...local.hidden, ...remote.hidden },
+    // Programmes écartés : ceux d'avant la remise à zéro du 12/12 ne reviennent pas
+    hidden: { ...local.hidden, ...(remote.migHidden1 || !local.migHidden1 ? remote.hidden : {}) },
+    migHidden1: local.migHidden1 || remote.migHidden1,
+    migCineplus: local.migCineplus || remote.migCineplus,
     reminders: { ...local.reminders, ...remote.reminders },
   };
 }
