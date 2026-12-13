@@ -836,3 +836,20 @@ button.airing { cursor: pointer; }
 .clogo--md { width: 84px; height: 46px; }
 .grid__logo .clogo { width: 56px; height: 32px; }
 .theme__logos .clogo { width: 46px; height: 28px; }
+
+/* Placement du logo sur les vignettes (essai), taille un peu réduite */
+.tile__logo.clogo { width: 82px; height: 32px; }
+.tile__inlogo { display: none !important; }
+[data-logopos="hg"] .tile__logo.clogo { top: 10px; bottom: auto; }
+[data-logopos="hg"] .tile__logo.clogo img { object-position: left top; }
+[data-logopos="hg"] .tile__shade { background: linear-gradient(to bottom, rgba(0,0,0,.55) 0%, transparent 45%), linear-gradient(to top, rgba(0,0,0,.45) 0%, transparent 30%); }
+[data-logopos="hd"] .tile__logo.clogo { top: 10px; bottom: auto; left: auto; right: 10px; justify-content: flex-end; }
+[data-logopos="hd"] .tile__logo.clogo img { object-position: right top; }
+[data-logopos="hd"] .tile__shade { background: linear-gradient(to bottom left, rgba(0,0,0,.55) 0%, transparent 45%), linear-gradient(to top, rgba(0,0,0,.45) 0%, transparent 30%); }
+[data-logopos="hd"] .tile__csa { top: auto; bottom: 14px; }
+[data-logopos="texte"] .tile__logo { display: none !important; }
+[data-logopos="texte"] .tile__shade { background: linear-gradient(to top, rgba(0,0,0,.4) 0%, transparent 30%); }
+[data-logopos="texte"] .tile__inlogo { display: inline-flex !important; width: auto; min-width: 22px; max-width: 64px; height: 22px; margin-right: 8px; vertical-align: middle; justify-content: flex-start; }
+[data-logopos="texte"] .tile__inlogo img { object-position: left center; }
+[data-logopos="texte"] .tile__meta { display: flex; align-items: center; flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+[data-logopos="texte"] .tile__inlogo img { width: auto !important; max-width: 64px; }

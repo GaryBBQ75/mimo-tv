@@ -12,6 +12,10 @@ try {
   if (q) localStorage.setItem('mimo.style', q);
   const st = localStorage.getItem('mimo.style');
   if (st && st !== 'actuel') document.documentElement.dataset.style = st;
+  // Placement du logo sur les vignettes (essai) : bg | hg | hd | texte
+  const lp = new URLSearchParams(location.search).get('logopos');
+  if (lp) localStorage.setItem('mimo.logopos', lp);
+  document.documentElement.dataset.logopos = localStorage.getItem('mimo.logopos') ?? 'bg';
 } catch {
   /* rien */
 }

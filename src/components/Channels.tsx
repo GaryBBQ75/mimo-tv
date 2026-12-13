@@ -154,7 +154,7 @@ export function Channels({ profile, channels, films, at, now, onOpen, onOpenChan
       {f ? (
         <button className="tile__text" onClick={() => onOpen(f)}>
           <strong className="tile__title">{isFollowed(profile, f) && <span className="badge">Suivi</span>}{f.title}</strong>
-          <span className="tile__meta">{isOn(f, now) ? <><b>Reste {left(f)}</b> · {hhmm(f.start)}</> : <>{hhmm(f.start)}–{hhmm(new Date(stopOf(f)).toISOString())}</>}</span>
+          <span className="tile__meta"><ChannelLogo channel={c} fallback={c.name} size="xs" className="tile__inlogo" />{isOn(f, now) ? <><b>Reste {left(f)}</b> · {hhmm(f.start)}</> : <>{hhmm(f.start)}–{hhmm(new Date(stopOf(f)).toISOString())}</>}</span>
           {next && <span className="tile__next">Puis {hhmm(next.start)} · {next.title}</span>}
         </button>
       ) : (
