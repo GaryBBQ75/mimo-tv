@@ -870,3 +870,14 @@ button.airing { cursor: pointer; }
 .hero1__shade { background: linear-gradient(to top, var(--bg) 0%, rgba(14,14,16,.82) 38%, rgba(14,14,16,0) 70%), linear-gradient(to bottom, rgba(14,14,16,.35), transparent 22%); }
 .hero1__meta .clogo { width: 70px; height: 34px; justify-content: flex-start; }
 .hero1__meta .clogo img { width: calc(100% * var(--lw, 1)) !important; height: calc(100% * var(--lh, .8)) !important; object-position: left center; }
+
+/* Format unique 16:9 ; affiches verticales en entier sur fond flouté */
+.tile__media, .hero1__media { aspect-ratio: 16 / 9 !important; }
+.poster--portrait { display: block; overflow: hidden; background: #000; }
+.poster--portrait .poster__blur { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(18px) brightness(.55) saturate(1.2); }
+.poster--portrait .poster__full { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.hero1 .poster--portrait .poster__full { object-position: center 30%; }
+/* Titres jamais coupés */
+.tile__title { display: block; -webkit-line-clamp: unset; overflow: visible; }
+.hero1__title { display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important; }
+.tile__meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

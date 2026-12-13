@@ -371,7 +371,7 @@ export default function App() {
           <strong className="tile__title">{film.title}</strong>
           <span className="tile__meta">
             <ChannelLogo channel={channelById.get(film.channelId)} fallback={film.channel} size="xs" className="tile__inlogo" />
-            {on ? <><b>Reste {m >= 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}` : `${m} min`}</b> · {kindLabel(film.kind)}</> : <>{hhmm(film.start)} · {[kindLabel(film.kind), film.genres[0]].filter(Boolean).join(', ')}</>}
+            {on ? <><b>Reste {m >= 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}` : `${m} min`}</b> · {kindLabel(film.kind)}</> : <>{hhmm(film.start)} · {kindLabel(film.kind)}</>}
           </span>
         </button>
       </li>
