@@ -305,12 +305,15 @@ function parseSource(xml, source, win, channels, films, seenChannel) {
 
 async function tmdb(path, params) {
   const url = new URL(`https://api.themoviedb.org/3${path}`);
-  url.searchParams.set('api_key', TMDB_KEY);
+  // Deux formats acceptés : la clé d'API courte (v3) ou le jeton d'accès en lecture (long, v4)
+  const key = TMDB_KEY.trim();
+  const bearer = key.length > 60;
+  if (!bearer) url.searchParams.set('api_key', key);
   url.searchParams.set('language', 'fr-FR');
   url.searchParams.set('include_video_language', 'fr,en');
   url.searchParams.set('include_image_language', 'fr,null');
   for (const [k, v] of Object.entries(params ?? {})) if (v) url.searchParams.set(k, v);
-  const res = await fetch(url);
+  const res = await fetch(url, bearer ? { headers: { Authorization: `Bearer ${key}`, accept: 'application/json' } } : undefined);
   if (!res.ok) throw new Error(`TMDB ${path} : HTTP ${res.status}`);
   return res.json();
 }
