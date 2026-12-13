@@ -9,24 +9,16 @@ interface Props {
 }
 
 /**
- * Visuel du programme. Le format de référence est le 16:9 (3 images sur 4) :
- * une affiche verticale est montrée en entier, sur un fond flouté d'elle-même, au lieu d'être recadrée.
+ * Visuel du programme, toujours plein cadre (16:9).
+ * Une affiche verticale est recadrée sur son haut, là où sont visages et titre.
  */
 export function Poster({ title, poster, className = '', big }: Props) {
   const [portrait, setPortrait] = useState(false);
   if (poster) {
     const src = assetUrl(poster);
-    if (portrait) {
-      return (
-        <span className={`poster poster--portrait ${className}`} aria-hidden="true">
-          <img className="poster__blur" src={src} alt="" />
-          <img className="poster__full" src={src} alt="" />
-        </span>
-      );
-    }
     return (
       <img
-        className={`poster ${className}`}
+        className={`poster ${portrait ? 'poster--tall' : ''} ${className}`}
         src={src}
         alt=""
         loading="lazy"

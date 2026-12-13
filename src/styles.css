@@ -881,3 +881,4 @@ button.airing { cursor: pointer; }
 .tile__title { display: block; -webkit-line-clamp: unset; overflow: visible; }
 .hero1__title { display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important; }
 .tile__meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.poster--tall { object-position: center 22% !important; }
