@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import type { Channel } from '../types';
 import { assetUrl } from '../utils';
 
@@ -18,6 +18,8 @@ interface Props {
  */
 type Look = 'tile' | 'white' | 'color';
 const looks = new Map<string, Look>();
+/** Proportions (largeur / hauteur) de chaque logo, pour équilibrer leur taille */
+export const aspects = new Map<string, number>();
 const pending = new Map<string, Promise<Look>>();
 
 function analyse(src: string): Promise<Look> {
@@ -28,6 +30,7 @@ function analyse(src: string): Promise<Look> {
   const p = new Promise<Look>((resolve) => {
     const img = new Image();
     img.onload = () => {
+      aspects.set(src, img.naturalWidth / Math.max(1, img.naturalHeight));
       try {
         const w = 48;
         const h = Math.max(1, Math.round((img.naturalHeight / img.naturalWidth) * w));
@@ -83,8 +86,13 @@ export function ChannelLogo({ channel, fallback, size = 'sm', className = '' }: 
       alive = false;
     };
   }, [src]);
+  // Taille « optique » : même surface pour tous les logos (un logo carré monte plus haut, un logo large reste plus bas)
+  const ar = src ? aspects.get(src) : undefined;
+  const style = ar
+    ? ({ '--lw': `${Math.min(1, Math.sqrt(ar / 2.4))}`, '--lh': `${Math.min(1, Math.sqrt(2.4 / ar) * 0.78)}` } as CSSProperties)
+    : undefined;
   return (
-    <span className={`clogo clogo--${size} clogo--${look ?? 'wait'} ${className}`} title={channel?.name ?? fallback}>
+    <span className={`clogo clogo--${size} clogo--${look ?? 'wait'} ${className}`} style={style} title={channel?.name ?? fallback}>
       {src ? <img src={src} alt={channel?.name ?? fallback} loading="lazy" /> : <span>{fallback.slice(0, 4)}</span>}
     </span>
   );
