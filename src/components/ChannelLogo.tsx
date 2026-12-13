@@ -55,7 +55,7 @@ function analyse(src: string): Promise<Look> {
         lum /= n;
         sat /= n;
         // Foncé et peu coloré : invisible sur fond noir, on le met en blanc
-        resolve(lum < 0.3 && sat < 0.55 ? 'white' : lum < 0.22 ? 'white' : 'color');
+        resolve(lum < 0.3 && sat < 0.55 ? 'white' : lum < 0.22 ? 'white' : 'color'); // 'white' = logo foncé : halo clair, couleurs gardées
       } catch {
         resolve('tile');
       }
