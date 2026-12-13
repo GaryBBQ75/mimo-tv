@@ -113,9 +113,9 @@ export function Channels({ profile, channels, films, at, now, onOpen, onOpenChan
     try {
       const q = new URLSearchParams(location.search).get('logos');
       if (q) localStorage.setItem('mimo.logos', q);
-      return localStorage.getItem('mimo.logos') ?? 'texte';
+      return localStorage.getItem('mimo.logos') ?? 'mosaique';
     } catch {
-      return 'texte';
+      return 'mosaique';
     }
   })();
   const logoBtn = (c: Channel, cls: string, size: 'xs' | 'sm' | 'md' = 'md') => (
@@ -135,6 +135,32 @@ export function Channels({ profile, channels, films, at, now, onOpen, onOpenChan
         <ChannelLogo channel={c} fallback={c.name} size="xs" />
       </button>
     </span>
+  );
+
+  const pct = (f: Film) => Math.min(100, Math.max(0, ((now - Date.parse(f.start)) / (stopOf(f) - Date.parse(f.start))) * 100));
+  const left = (f: Film) => {
+    const m = Math.max(0, Math.round((stopOf(f) - now) / 60000));
+    return m >= 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}` : `${m} min`;
+  };
+  const tile = (c: Channel, f?: Film, next?: Film) => (
+    <li key={c.id} className="tile">
+      <button className="tile__media" onClick={() => (f ? onOpen(f) : onOpenChannel(c.id))}>
+        {f?.poster ? <Poster title={f.title} poster={f.posterHd ?? f.poster} className="tile__img" /> : <span className="tile__img tile__img--empty" />}
+        <span className="tile__shade" />
+        <ChannelLogo channel={c} fallback={c.name} size="sm" className="tile__logo" />
+        {f && isOn(f, now) && <span className="tile__bar"><span style={{ width: `${pct(f)}%` }} /></span>}
+        {f?.csa && <span className="tile__csa"><CsaBadge csa={f.csa} size="sm" /></span>}
+      </button>
+      {f ? (
+        <button className="tile__text" onClick={() => onOpen(f)}>
+          <strong className="tile__title">{isFollowed(profile, f) && <span className="badge">Suivi</span>}{f.title}</strong>
+          <span className="tile__meta">{isOn(f, now) ? <><b>Reste {left(f)}</b> · {hhmm(f.start)}</> : <>{hhmm(f.start)}–{hhmm(new Date(stopOf(f)).toISOString())}</>}</span>
+          {next && <span className="tile__next">Puis {hhmm(next.start)} · {next.title}</span>}
+        </button>
+      ) : (
+        <span className="tile__text"><strong className="tile__title muted">{c.name}</strong><span className="tile__meta">Pas de programme connu</span></span>
+      )}
+    </li>
   );
 
   return (
@@ -185,9 +211,9 @@ export function Channels({ profile, channels, films, at, now, onOpen, onOpenChan
                   </button>
                 )}
               </div>
-              <ul className={`channels channels--logo-${logoMode}`}>
+              <ul className={logoMode === 'mosaique' && !reorder ? 'mosaic' : `channels channels--logo-${logoMode}`}>
                 {rows.length === 0 && <li className="muted small">Aucune chaîne ne diffuse ce type de programme dans les 3 prochaines heures.</li>}
-                {rows.map(({ c, current, next }) => {
+                {logoMode === 'mosaique' && !reorder ? rows.map(({ c, current, next }) => tile(c, current, next)) : rows.map(({ c, current, next }) => {
                   const fav = !!profile.favorites[c.id];
                   return (
                     <li key={c.id} className="channel">

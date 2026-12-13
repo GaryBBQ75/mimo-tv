@@ -355,22 +355,27 @@ export default function App() {
       </article>
     );
   };
-  const pick = ({ film }: { film: Film; reason: string; discovery?: boolean }) => (
-    <button key={film.id} className="pick" onClick={() => open(film)}>
-      <span className="pick__media">
-        <Poster title={film.title} poster={film.poster} className="pick__img" />
-        {isOn(film, now) && <span className="pick__bar"><span style={{ width: `${Math.min(100, Math.max(0, ((now - Date.parse(film.start)) / (stopOf(film) - Date.parse(film.start))) * 100))}%` }} /></span>}
-      </span>
-      <span className="pick__body">
-        <span className="pick__top">
-          <ChannelLogo channel={channelById.get(film.channelId)} fallback={film.channel} size="xs" />
-          <span>{hhmm(film.start)}</span>
-        </span>
-        <strong className="pick__title">{film.title}</strong>
-        <span className="pick__meta">{[kindLabel(film.kind), film.genres[0], durationLabel(film)].filter(Boolean).join(' · ')}</span>
-      </span>
-    </button>
-  );
+  const pick = ({ film }: { film: Film; reason: string; discovery?: boolean }) => {
+    const on = isOn(film, now);
+    const p = Math.min(100, Math.max(0, ((now - Date.parse(film.start)) / (stopOf(film) - Date.parse(film.start))) * 100));
+    const m = Math.max(0, Math.round((stopOf(film) - now) / 60000));
+    return (
+      <li key={film.id} className="tile">
+        <button className="tile__media" onClick={() => open(film)}>
+          <Poster title={film.title} poster={film.posterHd ?? film.poster} className="tile__img" />
+          <span className="tile__shade" />
+          <ChannelLogo channel={channelById.get(film.channelId)} fallback={film.channel} size="sm" className="tile__logo" />
+          {on && <span className="tile__bar"><span style={{ width: `${p}%` }} /></span>}
+        </button>
+        <button className="tile__text" onClick={() => open(film)}>
+          <strong className="tile__title">{film.title}</strong>
+          <span className="tile__meta">
+            {on ? <><b>Reste {m >= 60 ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}` : `${m} min`}</b> · {kindLabel(film.kind)}</> : <>{hhmm(film.start)} · {[kindLabel(film.kind), film.genres[0]].filter(Boolean).join(', ')}</>}
+          </span>
+        </button>
+      </li>
+    );
+  };
   const actionsFor = (film: Film) => (
     <span className="vact">
       <button className="vact__btn" aria-label="Pas pour moi" onClick={(e) => { e.stopPropagation(); hide(film); }}>
@@ -598,7 +603,7 @@ export default function App() {
                   {ranked.length > 1 && (
                     <>
                       <h2 className="section-title">{when === 'now' ? 'Aussi en ce moment' : when === 'prime' ? 'Aussi à 21h' : 'Aussi en 2e partie'}<span>{ranked.length - 1}</span></h2>
-                      <div className="picks">{ranked.slice(1, 16).map(pick)}</div>
+                      <ul className="mosaic">{ranked.slice(1, 17).map(pick)}</ul>
                     </>
                   )}
                 </>

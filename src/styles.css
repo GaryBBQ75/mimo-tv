@@ -776,3 +776,48 @@ button.airing { cursor: pointer; }
 .when--tight button.is-on::after { left: 7px; right: 7px; }
 .when--tight button:first-child.is-on::after { left: 0; }
 .screen > .topbar { z-index: 8 !important; } .sheet-backdrop { z-index: 30; }
+
+/* Logos sans cadre, plus grands */
+.clogo, .clogo.is-dark { background: none !important; border-radius: 0; overflow: visible; box-shadow: none !important; }
+.clogo img { width: 100% !important; height: 100% !important; object-fit: contain; transition: opacity .2s; }
+.clogo--wait img { opacity: 0; }
+.clogo--white img { filter: brightness(0) invert(1); }
+.clogo--tile img { border-radius: 6px; }
+.clogo > span { color: var(--text); font-size: 11px; }
+.clogo--xs { width: 50px; height: 28px; }
+.clogo--sm { width: 62px; height: 34px; }
+.clogo--md { width: 70px; height: 42px; }
+/* Programme TV : logo au-dessus du titre */
+.channel__inl.clogo { width: 72px; height: 34px; opacity: 1; justify-content: flex-start; }
+.channel__inl.clogo img { width: 100% !important; height: 100% !important; object-position: left center; }
+/* Pour toi */
+.pick__top .clogo { width: 58px; height: 28px; justify-content: flex-start; }
+.pick__top .clogo img { object-position: left center; }
+.hero1__meta .clogo { width: 64px; height: 30px; justify-content: flex-start; }
+.hero1__meta .clogo img { object-position: left center; filter: drop-shadow(0 1px 4px rgba(0,0,0,.5)); }
+.hero1__meta .clogo--white img { filter: brightness(0) invert(1) drop-shadow(0 1px 4px rgba(0,0,0,.5)); }
+/* Vignettes et rangées : petit voile pour lisibilité sur image */
+.channel__clogo, .vrow__clogo { filter: drop-shadow(0 1px 3px rgba(0,0,0,.6)); }
+.grid__logo { background: var(--bg) !important; } .grid__logo .clogo { width: 52px; height: 30px; }
+
+/* Programme TV en mosaïque (2 colonnes, logo dans l'image) */
+.mosaic { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
+@media (min-width: 700px) { .mosaic { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.tile { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.tile__media { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; border: 0; padding: 0; border-radius: 12px; overflow: hidden; background: var(--surface); cursor: pointer; }
+.tile__img { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; object-fit: cover; }
+.tile__img--empty { background: linear-gradient(135deg, var(--surface-2), var(--surface)); }
+.tile__shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.72) 0%, rgba(0,0,0,.25) 38%, transparent 60%); }
+.tile__logo.clogo { position: absolute; left: 10px; bottom: 12px; width: 64px; height: 26px; justify-content: flex-start; }
+.tile__logo.clogo img { object-position: left bottom; filter: drop-shadow(0 1px 3px rgba(0,0,0,.7)); }
+.tile__logo.clogo--white img { filter: brightness(0) invert(1) drop-shadow(0 1px 3px rgba(0,0,0,.7)); }
+.tile__logo.clogo--tile img { border-radius: 5px; }
+.tile__bar { position: absolute; left: 10px; right: 10px; bottom: 5px; height: 3px; border-radius: 3px; background: rgba(255,255,255,.22); overflow: hidden; }
+.tile__bar span { display: block; height: 100%; background: var(--accent); }
+.tile__csa { position: absolute; top: 8px; right: 8px; }
+.tile__text { display: flex; flex-direction: column; gap: 3px; min-width: 0; border: 0; padding: 0; background: none; text-align: left; color: var(--text); cursor: pointer; }
+.tile__title { font-size: 15px; line-height: 1.25; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tile__meta { font-size: 12.5px; color: var(--muted); }
+.tile__meta b { color: var(--accent); font-weight: 600; }
+.tile__next { font-size: 12px; color: var(--muted); opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile__logo.clogo { width: 78px; height: 30px; } .hero1__meta .clogo { width: 78px; height: 32px; }

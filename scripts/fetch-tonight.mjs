@@ -477,14 +477,17 @@ if (TMDB_KEY) {
 
 // ---------- Visuels : téléchargés et redimensionnés, servis par l'app elle-même ----------
 
-async function downloadImage(sharp, url, file, width, quality = 72) {
+async function downloadImage(sharp, url, file, width, quality = 72, trim = false) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 10_000);
   try {
     const res = await fetch(url, { signal: ctrl.signal });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const buf = Buffer.from(await res.arrayBuffer());
-    await sharp(buf).resize({ width, withoutEnlargement: true }).webp({ quality }).toFile(file);
+    let img = sharp(buf);
+    // Logos : on enlève les marges vides pour qu'ils s'affichent plus grands
+    if (trim) img = sharp(await img.trim({ threshold: 12 }).toBuffer().catch(() => buf));
+    await img.resize({ width, withoutEnlargement: true }).webp({ quality }).toFile(file);
     return true;
   } catch {
     return false;
@@ -527,7 +530,7 @@ async function downloadLogos(channelList) {
       if (!c.logo) continue;
       const name = `${createHash('sha1').update(c.logo).digest('hex').slice(0, 16)}.webp`;
       const file = resolve(dir, name);
-      c.logo = (await downloadImage(sharp, c.logo, file, 240, 90)) ? `logos/${name}` : undefined;
+      c.logo = (await downloadImage(sharp, c.logo, file, 240, 90, true)) ? `logos/${name}` : undefined;
       if (c.logo) c.logoDark = await isLightLogo(sharp, file);
     }
   };

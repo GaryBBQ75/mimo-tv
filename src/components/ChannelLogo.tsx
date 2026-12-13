@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import type { Channel } from '../types';
 import { assetUrl } from '../utils';
 
@@ -9,11 +10,82 @@ interface Props {
   className?: string;
 }
 
-/** Petit logo de chaîne dans une pastille (claire, ou sombre pour les logos blancs). */
+/**
+ * Comment afficher un logo sur fond sombre, sans cadre :
+ * - 'tile'  : le logo a son propre fond (on le garde, coins arrondis)
+ * - 'white' : logo foncé sur fond transparent (on le passe en blanc)
+ * - 'color' : logo clair ou coloré (tel quel)
+ */
+type Look = 'tile' | 'white' | 'color';
+const looks = new Map<string, Look>();
+const pending = new Map<string, Promise<Look>>();
+
+function analyse(src: string): Promise<Look> {
+  const known = looks.get(src);
+  if (known) return Promise.resolve(known);
+  const running = pending.get(src);
+  if (running) return running;
+  const p = new Promise<Look>((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const w = 48;
+        const h = Math.max(1, Math.round((img.naturalHeight / img.naturalWidth) * w));
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d', { willReadFrequently: true })!;
+        ctx.drawImage(img, 0, 0, w, h);
+        const d = ctx.getImageData(0, 0, w, h).data;
+        const a = (x: number, y: number) => d[(y * w + x) * 4 + 3];
+        const corners = [a(0, 0), a(w - 1, 0), a(0, h - 1), a(w - 1, h - 1)];
+        if (corners.filter((v) => v > 200).length >= 3) return resolve('tile');
+        let lum = 0;
+        let sat = 0;
+        let n = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i + 3] < 120) continue;
+          const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255;
+          const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+          lum += 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          sat += mx === 0 ? 0 : (mx - mn) / mx;
+          n++;
+        }
+        if (!n) return resolve('color');
+        lum /= n;
+        sat /= n;
+        // Foncé et peu coloré : invisible sur fond noir, on le met en blanc
+        resolve(lum < 0.3 && sat < 0.55 ? 'white' : lum < 0.22 ? 'white' : 'color');
+      } catch {
+        resolve('tile');
+      }
+    };
+    img.onerror = () => resolve('tile');
+    img.src = src;
+  }).then((l) => {
+    looks.set(src, l);
+    pending.delete(src);
+    return l;
+  });
+  pending.set(src, p);
+  return p;
+}
+
+/** Logo de chaîne sans cadre, lisible sur fond sombre. */
 export function ChannelLogo({ channel, fallback, size = 'sm', className = '' }: Props) {
+  const src = channel?.logo ? assetUrl(channel.logo) : null;
+  const [look, setLook] = useState<Look | undefined>(src ? looks.get(src) : undefined);
+  useEffect(() => {
+    if (!src) return;
+    let alive = true;
+    void analyse(src).then((l) => alive && setLook(l));
+    return () => {
+      alive = false;
+    };
+  }, [src]);
   return (
-    <span className={`clogo clogo--${size} ${channel?.logoDark ? 'is-dark' : ''} ${className}`} title={channel?.name ?? fallback}>
-      {channel?.logo ? <img src={assetUrl(channel.logo)} alt={channel.name} loading="lazy" /> : <span>{fallback.slice(0, 4)}</span>}
+    <span className={`clogo clogo--${size} clogo--${look ?? 'wait'} ${className}`} title={channel?.name ?? fallback}>
+      {src ? <img src={src} alt={channel?.name ?? fallback} loading="lazy" /> : <span>{fallback.slice(0, 4)}</span>}
     </span>
   );
 }
